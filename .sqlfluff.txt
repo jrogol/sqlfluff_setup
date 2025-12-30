@@ -1,0 +1,241 @@
+# SQLFluff Configuration for Oracle/PL-SQL Formatting
+# Save this file as .sqlfluff in your project root
+
+[sqlfluff]
+# Set dialect to Oracle (includes PL/SQL support)
+dialect = oracle
+
+# Templater (use 'raw' for plain SQL, 'jinja' if using templates)
+templater = raw
+
+# File extensions to lint
+sql_file_exts = .sql,.pls,.pck,.pkb,.pks,.fnc,.prc,.trg
+
+# Max line length (aligns with your IN clause wrapping)
+max_line_length = 120
+
+# Enable auto-fixing
+fix_even_unparsable = false
+
+# Exclude specific rules (customize as needed)
+# Example: exclude_rules = AL09,CP02
+exclude_rules = None
+
+# Number of CPU processes (use -1 for all available)
+processes = 1
+
+[sqlfluff:indentation]
+# Use spaces for indentation
+indent_unit = space
+tab_space_size = 4
+
+# Indent JOIN clauses
+indented_joins = true
+
+# Indent ON clause content
+indented_on_contents = true
+
+# Indent USING clause
+indented_using_on = true
+
+# Allow implicit indents for complex structures
+allow_implicit_indents = false
+
+[sqlfluff:layout:type:comma]
+# Comma position: trailing (end of line) or leading (start of line)
+line_position = trailing
+
+# Space after comma
+spacing_after = single
+
+[sqlfluff:layout:type:binary_operator]
+# Where binary operators (AND, OR, +, -, etc.) appear
+line_position = leading
+
+[sqlfluff:layout:type:comparison_operator]
+# Where comparison operators (=, !=, <, >) appear
+line_position = leading
+
+# ============================================================================
+# RULE 1: SQL Keywords - UPPERCASE
+# ============================================================================
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+# ============================================================================
+# RULE 2: Built-in Functions - UPPERCASE
+# ============================================================================
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = upper
+
+# ============================================================================
+# RULE 3: Table and Column Names - lowercase
+# ============================================================================
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+# Apply to all identifiers (tables, columns, schemas, etc.)
+unquoted_identifiers_policy = all
+
+# ============================================================================
+# RULE 5: SELECT Comma Style - trailing with space
+# ============================================================================
+# Handled by [sqlfluff:layout:type:comma] above
+
+# ============================================================================
+# RULE 6: SELECT Clause - One Column Per Line
+# ============================================================================
+[sqlfluff:rules:layout.select_targets]
+# Wildcard policy: single = SELECT * on one line
+wildcard_policy = single
+
+[sqlfluff:layout:type:alias_expression]
+# Spacing before AS keyword in aliases
+spacing_before = single
+# You can also use 'align' to align AS keywords vertically:
+# spacing_before = align
+# align_within = select_clause
+# align_scope = bracketed
+
+# ============================================================================
+# RULE 7: JOIN Formatting
+# ============================================================================
+# JOIN indentation handled by [sqlfluff:indentation] above
+# Additional JOIN-specific layout can be configured here
+
+# ============================================================================
+# RULE 8: WHERE Clause Formatting
+# ============================================================================
+# Logical operators (AND/OR) position handled by binary_operator above
+
+# ============================================================================
+# RULE 9: CASE Statement Formatting
+# ============================================================================
+# SQLFluff handles CASE indentation automatically
+# No additional config needed for basic CASE formatting
+
+# ============================================================================
+# RULE 10: CTE (WITH Clause) Formatting
+# ============================================================================
+[sqlfluff:rules:layout.cte_bracket]
+# Force CTE brackets on separate lines for complex CTEs
+# Options: forbid_single_line, forbid_multiline, allow
+policy = allow
+
+[sqlfluff:rules:layout.cte_newline]
+# Require newline after CTE closing bracket
+# Options: none, single, multiple
+policy = single
+
+# ============================================================================
+# RULE 11: Subquery Formatting
+# ============================================================================
+# Subquery indentation is handled automatically
+# Can control parentheses placement with layout rules
+
+# ============================================================================
+# RULE 12: IN Clause Formatting
+# ============================================================================
+[sqlfluff:rules:layout.long_lines]
+# Don't ignore long lines (helps enforce wrapping)
+ignore_comment_lines = false
+ignore_comment_clauses = false
+
+# ============================================================================
+# RULE 13: PL/SQL Block Formatting
+# ============================================================================
+# PL/SQL blocks are handled by Oracle dialect
+# Indentation follows the main indent settings
+
+# ============================================================================
+# RULE 14: Blank Lines
+# ============================================================================
+[sqlfluff:rules:layout.newlines]
+# Maximum consecutive blank lines
+maximum_empty_lines_between_statements = 1
+maximum_empty_lines_inside_statements = 1
+
+# ============================================================================
+# RULE 15: Column Aliasing with AS - REQUIRED
+# ============================================================================
+[sqlfluff:rules:aliasing.column]
+# Require explicit AS for column aliases
+aliasing = explicit
+# Allow scalar (single column) without alias
+allow_scalar = false
+
+# ============================================================================
+# RULE 16: Table Aliasing - NO AS keyword
+# ============================================================================
+[sqlfluff:rules:aliasing.table]
+# Forbid AS keyword for table aliases (Oracle convention)
+aliasing = implicit
+
+# NOTE: The requirement for aliases "only_for_joins" is NOT natively supported
+# This requires a custom rule plugin (see custom_rules.py)
+
+# ============================================================================
+# RULE 17: Explicit Table References in SELECT
+# ============================================================================
+[sqlfluff:rules:references.qualification]
+# Options: unqualified, qualified, consistent
+# Use 'qualified' to require table prefixes
+# NOTE: This applies to ALL queries, not just joins
+# The "required_for_joins" logic requires a custom plugin
+prefer_quoted_identifiers = false
+single_table_references = unqualified
+# For multi-table queries, use qualified
+# Unfortunately, SQLFluff doesn't distinguish single vs multi-table automatically
+
+# ============================================================================
+# RULE 18: String Literal Quoting
+# ============================================================================
+# SQLFluff doesn't have a rule for q'[]' notation preference
+# This would need a custom rule or manual formatting
+
+# ============================================================================
+# Additional Useful Rules
+# ============================================================================
+
+# Require unique table aliases
+[sqlfluff:rules:aliasing.unique.table]
+# Enabled by default - ensures no duplicate aliases
+
+# Consistent not-equal operator
+[sqlfluff:rules:convention.not_equal]
+# Options: c_style (!=), ansi (<>)
+preferred_not_equal_style = ansi
+
+# Unused aliases
+[sqlfluff:rules:aliasing.unused]
+# Warn about defined but unused aliases
+
+# Ambiguous column references
+[sqlfluff:rules:ambiguous.column_references]
+# Warns when column could refer to multiple tables
+# This is similar to your "required_for_joins" but less flexible
+
+# Forbid SELECT *
+# [sqlfluff:rules:ambiguous.column_count]
+# Uncomment to disallow SELECT *
+
+# ============================================================================
+# Layout Configuration (Fine-tuning)
+# ============================================================================
+
+[sqlfluff:layout:type:statement]
+# Spacing around statements
+spacing_before = single
+spacing_after = single
+
+[sqlfluff:layout:type:start_bracket]
+# Spacing for opening parentheses
+spacing_after = touch
+
+[sqlfluff:layout:type:end_bracket]
+# Spacing for closing parentheses
+spacing_before = touch
+
+[sqlfluff:layout:type:casting_operator]
+# Oracle CAST operator spacing
+spacing_before = single
+spacing_after = single
